@@ -12,11 +12,17 @@
     "round trip",
     "udp"
   ],
-  "latest": "v0.1.0",
+  "latest": "v0.1.1",
   "versions": {
     "v0.1.0": {
       "url": "https://github.com/conkiubebong/tigr_ntp/releases/download/v0.1.0/tigr_ntp-v0.1.0.zip",
       "sha256": "95827b362d3cb1c573dba4e1e35240b67d01e94aab274d718894902b6e4d3a4b",
+      "date": "2026-12-16",
+      "dependencies": {}
+    },
+    "v0.1.1": {
+      "url": "https://github.com/conkiubebong/tigr_ntp/releases/download/v0.1.1/tigr_ntp-v0.1.1.zip",
+      "sha256": "07a74ae04c7589f76711ccc7885629c7e7e3a9523eb2a30dc9d29115ddc30047",
       "date": "2026-12-16",
       "dependencies": {}
     }
