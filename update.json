@@ -4,11 +4,27 @@
   "summary": "Sans-IO NTP and SNTPv4 packet codec with RFC 5905 offset and round-trip delay estimates.",
   "domain": "networking",
   "use_when": "Build NTP requests and validate responses before applying clock offset estimates.",
-  "keywords": ["ntp", "sntp", "rfc 5905", "clock offset", "round trip", "udp"],
-  "latest": "",
-  "versions": {},
+  "keywords": [
+    "ntp",
+    "sntp",
+    "rfc 5905",
+    "clock offset",
+    "round trip",
+    "udp"
+  ],
+  "latest": "v0.1.0",
+  "versions": {
+    "v0.1.0": {
+      "url": "https://github.com/conkiubebong/tigr_ntp/releases/download/v0.1.0/tigr_ntp-v0.1.0.zip",
+      "sha256": "95827b362d3cb1c573dba4e1e35240b67d01e94aab274d718894902b6e4d3a4b",
+      "date": "2026-12-16",
+      "dependencies": {}
+    }
+  },
   "imports": [
     "ntp"
   ],
-  "verified_targets": []
+  "verified_targets": [
+    "windows-x64"
+  ]
 }
