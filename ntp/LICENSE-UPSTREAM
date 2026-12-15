@@ -1,0 +1,12 @@
+Upstream references
+===================
+
+beevik/ntp
+  https://github.com/beevik/ntp
+  BSD-2-Clause license.
+
+vpetrigo/sntpc
+  https://github.com/vpetrigo/sntpc
+  MIT License and Apache License 2.0 (dual licensed).
+
+RFC 5905 is the normative protocol reference.

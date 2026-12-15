@@ -1,14 +1,16 @@
 # Module map
 
-## Capabilities
+## Scope
 
-Distribution `tigr_ntp` exposes `import ntp`.
+The module implements the NTP/SNTPv4 wire packet and the four-timestamp
+calculation from RFC 5905. Networking and clock sampling remain with callers.
 
-| Capability | Public API | Verified targets |
-| --- | --- | --- |
+## Upstream references
 
-## Source ownership
+- `beevik/ntp`, BSD-2-Clause: packet fields, response validation and client
+  timestamp conventions.
+- `vpetrigo/sntpc`, dual MIT/Apache-2.0: network-agnostic SNTP result shape
+  and RFC 5905 offset/delay behavior.
+- RFC 5905, normative protocol specification.
 
-## Dependencies
-
-- No import edges found.
+No upstream source was copied; the Tigr implementation uses integer byte lists.

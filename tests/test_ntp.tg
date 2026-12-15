@@ -1,0 +1,46 @@
+from ntp import ntp_request, parse_response
+
+
+class Test:
+    passed: int
+    failed: int
+    def __init__(self) -> None:
+        self.passed = 0
+        self.failed = 0
+    def ok(self, value: bool, name: str) -> None:
+        if value:
+            self.passed += 1
+        else:
+            self.failed += 1
+            print("FAIL " + name)
+
+
+def u32be(data: list[int], pos: int, value: int) -> None:
+    data[pos] = (value >> 24) & 255
+    data[pos + 1] = (value >> 16) & 255
+    data[pos + 2] = (value >> 8) & 255
+    data[pos + 3] = value & 255
+
+
+t: Test = Test()
+q = ntp_request(100, 0, 4)
+t.ok(len(q) == 48 and q[0] == 35 and q[40] == 0 and q[43] == 100, "request vector")
+
+p: list[int] = []
+i: int = 0
+while i < 48:
+    p.append(0)
+    i += 1
+p[0] = 36
+p[1] = 2
+u32be(p, 16, 90)
+u32be(p, 32, 110)
+u32be(p, 40, 120)
+r = parse_response(p, 100, 0, 130, 0)
+t.ok(r.ok, "response accepted")
+t.ok(r.round_trip_seconds == 20.0 and r.offset_seconds == 0.0, "rfc5905 estimate")
+t.ok(parse_response([0, 1], 0, 0, 0, 0).error == "packet-too-short", "short packet")
+p[0] = 35
+t.ok(parse_response(p, 100, 0, 130, 0).error == "unexpected-mode", "bad mode")
+
+print(str(t.passed) + " passed, " + str(t.failed) + " failed")

@@ -1,1 +1,121 @@
-# ntp: public re-exports for tigr_ntp
+"""Sans-IO NTP/SNTPv4 packet codec and clock estimate helpers.
+
+The packet functions do not open sockets or read the system clock. A caller
+supplies the four timestamps needed for the RFC 5905 offset and delay sample.
+"""
+
+NTP_PACKET_BYTES: int = 48
+NTP_MODE_CLIENT: int = 3
+NTP_MODE_SERVER: int = 4
+NTP_MODE_BROADCAST: int = 5
+
+
+def _u32(data: list[int], pos: int) -> int:
+    return ((data[pos] & 255) << 24) | ((data[pos + 1] & 255) << 16) | ((data[pos + 2] & 255) << 8) | (data[pos + 3] & 255)
+
+
+def _put_u32(out: list[int], value: int) -> None:
+    v: int = value & 4294967295
+    out.append((v >> 24) & 255)
+    out.append((v >> 16) & 255)
+    out.append((v >> 8) & 255)
+    out.append(v & 255)
+
+
+class NtpTimestamp:
+    """An NTP timestamp represented as seconds and a 32-bit fraction."""
+    seconds: int
+    fraction: int
+
+    def __init__(self, seconds: int = 0, fraction: int = 0) -> None:
+        self.seconds = seconds & 4294967295
+        self.fraction = fraction & 4294967295
+
+    def seconds_float(self) -> float:
+        return float(self.seconds) + float(self.fraction) / 4294967296.0
+
+
+class NtpResult:
+    """Decoded server sample and RFC 5905 delay/offset estimates."""
+    ok: bool
+    error: str
+    version: int
+    mode: int
+    stratum: int
+    reference_id: int
+    reference: NtpTimestamp
+    receive: NtpTimestamp
+    transmit: NtpTimestamp
+    round_trip_seconds: float
+    offset_seconds: float
+
+    def __init__(self) -> None:
+        self.ok = False
+        self.error = ""
+        self.version = 0
+        self.mode = 0
+        self.stratum = 0
+        self.reference_id = 0
+        self.reference = NtpTimestamp()
+        self.receive = NtpTimestamp()
+        self.transmit = NtpTimestamp()
+        self.round_trip_seconds = 0.0
+        self.offset_seconds = 0.0
+
+
+def ntp_request(transmit_seconds: int = 0, transmit_fraction: int = 0, version: int = 4) -> list[int]:
+    """Build a 48-byte client request for an NTP/SNTP server."""
+    if version < 3 or version > 4:
+        raise ValueError("ntp: version must be 3 or 4")
+    out: list[int] = []
+    out.append((version << 3) | NTP_MODE_CLIENT)
+    out.append(0)
+    out.append(6)
+    out.append(0xEC)
+    i: int = 4
+    while i < 40:
+        out.append(0)
+        i += 1
+    _put_u32(out, transmit_seconds)
+    _put_u32(out, transmit_fraction)
+    return out
+
+
+def _timestamp(data: list[int], pos: int) -> NtpTimestamp:
+    return NtpTimestamp(_u32(data, pos), _u32(data, pos + 4))
+
+
+def parse_response(data: list[int], client_transmit_seconds: int, client_transmit_fraction: int, client_receive_seconds: int, client_receive_fraction: int) -> NtpResult:
+    """Decode an NTP server response and calculate delay and clock offset."""
+    r: NtpResult = NtpResult()
+    if len(data) < NTP_PACKET_BYTES:
+        r.error = "packet-too-short"
+        return r
+    first: int = data[0] & 255
+    r.version = (first >> 3) & 7
+    r.mode = first & 7
+    r.stratum = data[1] & 255
+    if r.version < 3 or r.version > 4:
+        r.error = "unsupported-version"
+        return r
+    if r.mode != NTP_MODE_SERVER and r.mode != NTP_MODE_BROADCAST:
+        r.error = "unexpected-mode"
+        return r
+    if r.stratum == 0 or r.stratum > 15:
+        r.error = "invalid-stratum"
+        return r
+    r.reference_id = _u32(data, 12)
+    r.reference = _timestamp(data, 16)
+    r.receive = _timestamp(data, 32)
+    r.transmit = _timestamp(data, 40)
+    if r.transmit.seconds == 0 and r.transmit.fraction == 0:
+        r.error = "missing-transmit-timestamp"
+        return r
+    t1: float = float(client_transmit_seconds & 4294967295) + float(client_transmit_fraction & 4294967295) / 4294967296.0
+    t2: float = r.receive.seconds_float()
+    t3: float = r.transmit.seconds_float()
+    t4: float = float(client_receive_seconds & 4294967295) + float(client_receive_fraction & 4294967295) / 4294967296.0
+    r.round_trip_seconds = (t4 - t1) - (t3 - t2)
+    r.offset_seconds = ((t2 - t1) + (t3 - t4)) / 2.0
+    r.ok = True
+    return r
