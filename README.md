@@ -37,3 +37,12 @@ import ntp
 ## Origin
 
 github.com/beevik/ntp (BSD-2-Clause) and vpetrigo/sntpc (MIT/Apache-2.0)
+
+## Capabilities
+
+- `ntp_request`: builds an SNTPv4 client request.
+- `parse_response`: validates timestamps and returns RFC 5905 offset/delay.
+
+Runtime: DaoMai/Tigr on Windows x64; no third-party module dependencies. The
+caller owns UDP transport, wall-clock sampling and timeout policy. Malformed or
+unsupported packets return a failure result rather than opening a socket.

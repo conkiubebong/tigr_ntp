@@ -1,5 +1,15 @@
 # Module map
 
+## Capabilities
+
+| Capability | Public API | Verified target |
+| --- | --- | --- |
+| SNTPv4 request encoding | `ntp_request` | windows-x64 |
+| Response validation and offset | `parse_response` | windows-x64 |
+
+Public import: `ntp`; install with `daomai install tigr_ntp`. Direct
+dependencies: none.
+
 ## Scope
 
 The module implements the NTP/SNTPv4 wire packet and the four-timestamp
